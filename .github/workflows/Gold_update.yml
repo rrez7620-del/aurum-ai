@@ -1,0 +1,35 @@
+name: Gold Price Collector
+
+on:
+  schedule:
+    # این دستور باعث می‌شود هر ۱ ساعت یکبار کد اجرا شود
+    - cron: '0 * * * *' 
+  workflow_dispatch: # اجازه می‌دهد شما دستی هم دکمه اجرا را بزنید
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+
+    - name: Install dependencies
+      run: |
+        pip install ccxt
+
+    - name: Run Gold Checker
+      run: python gold_checker.py
+
+    - name: Commit and Push changes
+      run: |
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git add gold_history.txt
+        git commit -m "Update gold price history" || exit 0
+        git push
