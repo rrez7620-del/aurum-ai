@@ -1,0 +1,6 @@
+{
+  "name": "Aurum AI",
+  "description": "AI-driven Gold (XAU/USD) market intelligence workstation with live candlestick chart, automated trend lines and support/resistance zones, fundamental impact heatmap, and virtual trading console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

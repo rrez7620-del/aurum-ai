@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Aurum AI</string>
+    <string name="brand_pair">XAU/USD</string>
+    <string name="brand_subtitle">GOLD SPOT · AI DESK</string>
+    <string name="nav_terminal">Terminal</string>
+    <string name="nav_heatmap">Heatmap</string>
+    <string name="nav_console">Console</string>
+    <string name="sim_feed_badge">SIM FEED</string>
+    <string name="ai_notice_short">Sample AI preview · Enable Firebase for live Gemini</string>
+    <string name="ai_notice_detail">Gemini AI in this app requires Firebase. Analysis below uses sample preview data until Firebase is enabled.</string>
+    <string name="overlay_trend">AI Trend</string>
+    <string name="overlay_sr">S/R Zones</string>
+    <string name="overlay_trades">Trades</string>
+    <string name="refresh_ai">Analyze</string>
+    <string name="buy_long">BUY LONG</string>
+    <string name="sell_short">SELL SHORT</string>
+    <string name="close_position">CLOSE</string>
+    <string name="reset_account">Reset $100K</string>
+    <string name="heatmap_title">Fundamental Impact Heatmap</string>
+    <string name="console_title">Virtual Trading Console</string>
+    <string name="cd_refresh_ai">Refresh AI chart analysis</string>
+    <string name="cd_zoom_in">Zoom in chart candles</string>
+    <string name="cd_zoom_out">Zoom out chart candles</string>
+    <string name="cd_toggle_pause">Pause or resume live simulated feed</string>
+    <string name="cd_decrease_lot">Decrease trade lot size</string>
+    <string name="cd_increase_lot">Increase trade lot size</string>
+    <string name="cd_reset_account">Reset virtual trading account balance</string>
+    <string name="cd_ambient_bg">Subtle obsidian and brushed gold workstation backdrop</string>
+</resources>
