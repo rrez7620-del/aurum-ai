@@ -70,7 +70,10 @@ import com.example.ui.theme.AurumTokens
 import com.example.ui.theme.MonoTextStyles
 
 @Composable
-fun MainWorkstationScreen(viewModel: TradingViewModel) {
+fun MainWorkstationScreen(
+    viewModel: TradingViewModel,
+    onToggleLanguage: () -> Unit = {}
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val colors = AurumTokens.colors
     val snackbarHostState = remember { SnackbarHostState() }
