@@ -149,7 +149,7 @@ fun CommandCenterScreen(
         }
 
         // Stats strip
-        Row(Modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) {
                 StatChip(if (fa) "معاملات" else "TRADES", "${state.closedTrades.size}", colors.cyanBright)
             }
