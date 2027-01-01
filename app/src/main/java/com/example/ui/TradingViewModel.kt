@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 enum class WorkstationTab(val label: String) {
+    COMMAND("Command"),
     DASHBOARD("Dashboard"),
     TERMINAL("Terminal"),
     HEATMAP("Heatmap"),

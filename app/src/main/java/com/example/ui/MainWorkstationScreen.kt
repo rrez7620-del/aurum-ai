@@ -31,7 +31,9 @@ import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.CandlestickChart
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.CandlestickChart
 import androidx.compose.material.icons.rounded.GridView
@@ -65,6 +67,7 @@ import coil.compose.AsyncImage
 import com.example.R
 import com.example.ui.components.CandlestickChartCard
 import com.example.ui.components.DashboardScreen
+import com.example.ui.components.CommandCenterScreen
 import com.example.ui.components.FundamentalHeatmapCard
 import com.example.ui.components.QuickOrderExecutionBar
 import com.example.ui.components.TerminalHeader
@@ -289,6 +292,9 @@ private fun CompactWorkstationLayout(
             label = "tab_content"
         ) { tab ->
             when (tab) {
+                WorkstationTab.COMMAND -> {
+                    CommandCenterScreen(state = state)
+                }
                 WorkstationTab.DASHBOARD -> {
                     DashboardScreen(state = state)
                 }
@@ -360,12 +366,14 @@ private fun WorkstationBottomNav(
         WorkstationTab.entries.forEach { tab ->
             val selected = tab == selectedTab
             val icon = when (tab) {
+                WorkstationTab.COMMAND -> if (selected) Icons.Rounded.AutoAwesome else Icons.Outlined.AutoAwesome
                 WorkstationTab.DASHBOARD -> if (selected) Icons.Rounded.Dashboard else Icons.Outlined.Dashboard
                 WorkstationTab.TERMINAL -> if (selected) Icons.Rounded.CandlestickChart else Icons.Outlined.CandlestickChart
                 WorkstationTab.HEATMAP -> if (selected) Icons.Rounded.GridView else Icons.Outlined.GridView
                 WorkstationTab.CONSOLE -> if (selected) Icons.Rounded.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet
             }
             val labelText = when (tab) {
+                WorkstationTab.COMMAND -> stringResource(R.string.nav_command)
                 WorkstationTab.DASHBOARD -> stringResource(R.string.nav_dashboard)
                 WorkstationTab.TERMINAL -> stringResource(R.string.nav_terminal)
                 WorkstationTab.HEATMAP -> stringResource(R.string.nav_heatmap)

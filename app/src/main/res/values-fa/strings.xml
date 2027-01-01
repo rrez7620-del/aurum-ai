@@ -70,4 +70,5 @@
     <string name="strategies_title">استراتژی‌های فعال</string>
 
     <string name="grid_robot">ربات گرید موبایل</string>
+    <string name="nav_command">فرمان</string>
 </resources>

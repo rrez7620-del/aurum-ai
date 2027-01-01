@@ -70,4 +70,5 @@
     <string name="strategies_title">Active strategies</string>
 
     <string name="grid_robot">Mobile grid robot</string>
+    <string name="nav_command">Command</string>
 </resources>
