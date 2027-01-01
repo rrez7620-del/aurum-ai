@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.sp
 import com.example.ui.theme.AurumTokens
 import com.example.ui.theme.VazirFontFamily
 import kotlinx.coroutines.delay
-import kotlin.math.sin
 
 @Composable
 fun SplashWelcomeScreen(
@@ -105,7 +104,7 @@ fun SplashWelcomeScreen(
             val n = 48
             for (i in 0..n) {
                 val x = size.width * i / n
-                val wave = sin(i * 0.35) * size.height * 0.18f
+                val wave = sin(i * 0.35f) * size.height * 0.18f
                 val trend = -size.height * 0.15f * i / n
                 val y = size.height * 0.62f + wave + trend
                 if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
