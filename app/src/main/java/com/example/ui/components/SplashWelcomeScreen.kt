@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import com.example.ui.theme.AurumTokens
 import com.example.ui.theme.VazirFontFamily
 import kotlinx.coroutines.delay
+import kotlin.math.sin
 
 @Composable
 fun SplashWelcomeScreen(
