@@ -129,6 +129,7 @@ class AurumApp:
         self._btn(toolbar, "RSI", lambda: self.load_named_template("Aurum_RSI_Reversal_EA.mq5")).pack(side=tk.LEFT, padx=2)
         self._btn(toolbar, "S/R Break", lambda: self.load_named_template("Aurum_SR_Breakout_EA.mq5")).pack(side=tk.LEFT, padx=2)
         self._btn(toolbar, "Pullback", lambda: self.load_named_template("Aurum_Trend_Pullback_EA.mq5")).pack(side=tk.LEFT, padx=2)
+        self._btn(toolbar, "Gold Grid ⚠", lambda: self.load_named_template("Aurum_Gold_Grid_EA.mq5")).pack(side=tk.LEFT, padx=2)
         self._btn(toolbar, "Open…", self.open_mql).pack(side=tk.LEFT, padx=2)
         self._btn(toolbar, "Save as…", self.save_mql).pack(side=tk.LEFT, padx=2)
         self._btn(toolbar, "Export MT5", self.export_mt5).pack(side=tk.LEFT, padx=2)

@@ -19,6 +19,7 @@
 - `Aurum_RSI_Reversal_EA.mq5` — بازگشت RSI
 - `Aurum_SR_Breakout_EA.mq5` — شکست سقف/کف
 - `Aurum_Trend_Pullback_EA.mq5` — پولبک به EMA روند
+- `Aurum_Gold_Grid_EA.mq5` — گرید/میانگین‌گیری طلا (پرریسک، فقط Demo)
 
 ## نصب سریع
 
