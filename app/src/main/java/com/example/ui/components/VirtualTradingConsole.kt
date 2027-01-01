@@ -316,6 +316,7 @@ fun VirtualTradingConsoleCard(
     onExecuteOrder: (TradeSide) -> Unit,
     onClosePosition: (Long) -> Unit,
     onResetAccount: () -> Unit,
+    onToggleGridRobot: () -> Unit = {},
     showTicket: Boolean = true,
     modifier: Modifier = Modifier
 ) {

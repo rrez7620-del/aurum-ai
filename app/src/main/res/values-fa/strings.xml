@@ -68,4 +68,6 @@
     <string name="dashboard_subtitle">نمای کلی، پیش‌بینی AI و رادار استراتژی</string>
     <string name="market_overview">نمای کلی بازار</string>
     <string name="strategies_title">استراتژی‌های فعال</string>
+
+    <string name="grid_robot">ربات گرید موبایل</string>
 </resources>

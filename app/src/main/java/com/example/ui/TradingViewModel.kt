@@ -68,7 +68,17 @@ data class TradingUiState(
     val preferPersian: Boolean = false,
     val sp2lSetups: List<Sp2lSetup> = emptyList(),
     val showSp2l: Boolean = true,
-    val liveNews: List<LiveNewsItem> = emptyList()
+    val liveNews: List<LiveNewsItem> = emptyList(),
+    // Mobile grid robot (paper) — educational, high risk style like viral MT demos
+    val gridRobotEnabled: Boolean = false,
+    val gridBaseLot: Double = 0.10,
+    val gridLotMult: Double = 1.5,
+    val gridMaxLayers: Int = 6,
+    val gridStepUsd: Double = 3.0,
+    val gridTakeProfitUsd: Double = 50.0,
+    val gridMaxLossUsd: Double = 400.0,
+    val gridLastEntryPrice: Double = 0.0,
+    val gridLayerCount: Int = 0
 ) {
     val currentSpotPrice: Double get() = candles.lastOrNull()?.close ?: 2742.50
     val spread: Double get() = 0.24
@@ -169,6 +179,7 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
     )
     val uiState: StateFlow<TradingUiState> = _uiState.asStateFlow()
 
+    private var gridOrderInFlight = false
     private var tickCounter = 0
 
     init {
@@ -285,6 +296,7 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
                             sp2lSetups = sp2l
                         )
                     }
+                    processGridRobot()
                     if (tickCounter % 14 == 0) {
                         refreshAiAnalysis(silent = true)
                     }
@@ -461,6 +473,141 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             repository.resetAccount()
             _uiState.update { it.copy(lastMessage = "Virtual account reset to $100,000.00") }
+        }
+    }
+
+
+    fun toggleGridRobot() {
+        _uiState.update { state ->
+            val on = !state.gridRobotEnabled
+            state.copy(
+                gridRobotEnabled = on,
+                lastMessage = if (on) {
+                    if (state.preferPersian) "ربات گرید موبایل روشن شد (حساب مجازی)"
+                    else "Mobile grid robot ON (paper account)"
+                } else {
+                    if (state.preferPersian) "ربات گرید خاموش شد"
+                    else "Mobile grid robot OFF"
+                }
+            )
+        }
+        if (_uiState.value.gridRobotEnabled) {
+            processGridRobot(forceOpen = true)
+        }
+    }
+
+    fun setGridParams(
+        baseLot: Double? = null,
+        mult: Double? = null,
+        maxLayers: Int? = null,
+        stepUsd: Double? = null,
+        tpUsd: Double? = null,
+        maxLossUsd: Double? = null
+    ) {
+        _uiState.update { s ->
+            s.copy(
+                gridBaseLot = baseLot?.coerceIn(0.01, 5.0) ?: s.gridBaseLot,
+                gridLotMult = mult?.coerceIn(1.1, 3.0) ?: s.gridLotMult,
+                gridMaxLayers = maxLayers?.coerceIn(1, 12) ?: s.gridMaxLayers,
+                gridStepUsd = stepUsd?.coerceIn(0.5, 30.0) ?: s.gridStepUsd,
+                gridTakeProfitUsd = tpUsd?.coerceIn(5.0, 5000.0) ?: s.gridTakeProfitUsd,
+                gridMaxLossUsd = maxLossUsd?.coerceIn(20.0, 20000.0) ?: s.gridMaxLossUsd
+            )
+        }
+    }
+
+    /**
+     * Paper-trading grid/averaging robot mirroring viral MT mobile demos.
+     * Does NOT connect to real MetaTrader mobile (EAs cannot run there).
+     */
+    private fun processGridRobot(forceOpen: Boolean = false) {
+        val state = _uiState.value
+        if (!state.gridRobotEnabled) return
+        val longs = state.openPositions.filter { it.side == TradeSide.LONG }
+        val floatPnl = longs.sumOf { it.unrealizedPnl(state.bidPrice, state.askPrice) }
+
+        // Basket exits
+        if (longs.isNotEmpty() && floatPnl >= state.gridTakeProfitUsd) {
+            viewModelScope.launch {
+                longs.forEach { repository.closePosition(it.id, state.bidPrice, state.askPrice) }
+                _uiState.update {
+                    it.copy(
+                        gridLayerCount = 0,
+                        gridLastEntryPrice = 0.0,
+                        lastMessage = if (it.preferPersian)
+                            "ربات: سبد با سود $${String.format(Locale.US, "%.2f", floatPnl)} بسته شد"
+                        else
+                            "Robot: basket closed +$${String.format(Locale.US, "%.2f", floatPnl)}"
+                    )
+                }
+            }
+            return
+        }
+        if (longs.isNotEmpty() && floatPnl <= -kotlin.math.abs(state.gridMaxLossUsd)) {
+            viewModelScope.launch {
+                longs.forEach { repository.closePosition(it.id, state.bidPrice, state.askPrice) }
+                _uiState.update {
+                    it.copy(
+                        gridRobotEnabled = false,
+                        gridLayerCount = 0,
+                        gridLastEntryPrice = 0.0,
+                        lastMessage = if (it.preferPersian)
+                            "ربات: حد ضرر سبد — ربات متوقف شد"
+                        else
+                            "Robot: max basket loss — stopped"
+                    )
+                }
+            }
+            return
+        }
+
+        val layers = longs.size
+        if (layers >= state.gridMaxLayers) return
+
+        val ask = state.askPrice
+        if (gridOrderInFlight) return
+        val shouldOpen = when {
+            layers == 0 -> true
+            else -> {
+                val last = longs.maxByOrNull { it.openedAtMillis }?.entryPrice ?: state.gridLastEntryPrice
+                last > 0.0 && ask <= last - state.gridStepUsd
+            }
+        }
+        if (!shouldOpen) return
+
+        val lot = (state.gridBaseLot * Math.pow(state.gridLotMult, layers.toDouble()))
+            .let { ((it * 100.0).toInt() / 100.0).coerceIn(0.01, 20.0) }
+
+        gridOrderInFlight = true
+        viewModelScope.launch {
+            try {
+            val result = repository.openMarketOrder(
+                side = TradeSide.LONG,
+                lotSize = lot,
+                entryPrice = ask,
+                stopLossOffset = null,
+                takeProfitOffset = null,
+                candleIndex = state.candles.lastIndex.coerceAtLeast(0)
+            )
+            result.onSuccess {
+                _uiState.update {
+                    it.copy(
+                        gridLayerCount = layers + 1,
+                        gridLastEntryPrice = ask,
+                        lastMessage = if (it.preferPersian)
+                            "ربات گرید: BUY ${String.format(Locale.US, "%.2f", lot)} @ ${String.format(Locale.US, "$%,.2f", ask)} · لایه ${layers + 1}"
+                        else
+                            "Grid robot: BUY ${String.format(Locale.US, "%.2f", lot)} @ ${String.format(Locale.US, "$%,.2f", ask)} · layer ${layers + 1}"
+                    )
+                }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(lastMessage = err.localizedMessage ?: "Grid robot order failed")
+                }
+            }
+            } finally {
+                gridOrderInFlight = false
+            }
         }
     }
 

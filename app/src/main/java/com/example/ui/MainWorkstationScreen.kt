@@ -253,6 +253,7 @@ private fun WideWorkstationLayout(
                     onExecuteOrder = viewModel::executeOrder,
                     onClosePosition = viewModel::closePosition,
                     onResetAccount = viewModel::resetAccount,
+                    onToggleGridRobot = viewModel::toggleGridRobot,
                     showTicket = false
                 )
             }
@@ -330,6 +331,7 @@ private fun CompactWorkstationLayout(
                         onExecuteOrder = viewModel::executeOrder,
                         onClosePosition = viewModel::closePosition,
                         onResetAccount = viewModel::resetAccount,
+                    onToggleGridRobot = viewModel::toggleGridRobot,
                         showTicket = true
                     )
                 }

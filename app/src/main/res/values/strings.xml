@@ -68,4 +68,6 @@
     <string name="dashboard_subtitle">Overview, AI forecast and strategy radar</string>
     <string name="market_overview">Market overview</string>
     <string name="strategies_title">Active strategies</string>
+
+    <string name="grid_robot">Mobile grid robot</string>
 </resources>
