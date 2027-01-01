@@ -153,7 +153,7 @@ class AurumApp:
     def _build_help(self, parent):
         text = tk.Text(parent, bg="#111", fg="#ddd", wrap=tk.WORD, font=("Segoe UI", 11))
         text.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
-        text.insert("1.0", """Aurum AI Desktop — Guide (FA/EN)
+        text.insert("1.0", r"""Aurum AI Desktop — Guide (FA/EN)
 
 هدف
 - داشبورد طلای زنده (Yahoo Finance GC=F)
