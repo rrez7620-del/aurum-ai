@@ -222,6 +222,8 @@ private fun WideWorkstationLayout(
                     onToggleSp2l = viewModel::toggleSp2l,
                     onZoomIn = viewModel::zoomIn,
                     onZoomOut = viewModel::zoomOut,
+                            onPanChart = viewModel::panChart,
+                            onResetChartPan = viewModel::resetChartPan,
                     onRefreshAi = { viewModel.refreshAiAnalysis() }
                 )
                 QuickOrderExecutionBar(
@@ -295,7 +297,7 @@ private fun CompactWorkstationLayout(
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         CandlestickChartCard(
                             state = state,
-                            chartHeight = 310.dp,
+                            chartHeight = 420.dp,
                             onSelectTimeframe = viewModel::selectTimeframe,
                             onToggleTrendLines = viewModel::toggleTrendLines,
                             onToggleZones = viewModel::toggleZones,
@@ -303,6 +305,8 @@ private fun CompactWorkstationLayout(
                     onToggleSp2l = viewModel::toggleSp2l,
                             onZoomIn = viewModel::zoomIn,
                             onZoomOut = viewModel::zoomOut,
+                            onPanChart = viewModel::panChart,
+                            onResetChartPan = viewModel::resetChartPan,
                             onRefreshAi = { viewModel.refreshAiAnalysis() }
                         )
                         QuickOrderExecutionBar(

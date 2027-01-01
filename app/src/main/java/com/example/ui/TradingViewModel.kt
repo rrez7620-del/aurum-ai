@@ -44,7 +44,8 @@ data class TradingUiState(
     val selectedTab: WorkstationTab = WorkstationTab.TERMINAL,
     val timeframe: Timeframe = Timeframe.H1,
     val candles: List<Candle> = emptyList(),
-    val visibleCandleCount: Int = 44,
+    val visibleCandleCount: Int = 48,
+    val chartPanOffset: Int = 0,
     val isFeedPaused: Boolean = false,
     val showTrendLines: Boolean = true,
     val showZones: Boolean = true,
@@ -342,11 +343,24 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun zoomIn() {
-        _uiState.update { it.copy(visibleCandleCount = (it.visibleCandleCount - 8).coerceAtLeast(22)) }
+        _uiState.update { it.copy(visibleCandleCount = (it.visibleCandleCount - 6).coerceAtLeast(16)) }
+    }
+
+    fun panChart(deltaCandles: Int) {
+        _uiState.update { state ->
+            val maxPan = (state.candles.size - state.visibleCandleCount).coerceAtLeast(0)
+            val next = (state.chartPanOffset + deltaCandles).coerceIn(0, maxPan)
+            state.copy(chartPanOffset = next)
+        }
+    }
+
+    fun resetChartPan() {
+        _uiState.update { it.copy(chartPanOffset = 0) }
     }
 
     fun zoomOut() {
-        _uiState.update { it.copy(visibleCandleCount = (it.visibleCandleCount + 8).coerceAtMost(56)) }
+
+        _uiState.update { it.copy(visibleCandleCount = (it.visibleCandleCount + 6).coerceAtMost(120)) }
     }
 
     fun selectMacroDriver(driverId: String) {

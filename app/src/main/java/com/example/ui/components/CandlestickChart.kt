@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +43,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
@@ -94,17 +96,31 @@ fun CandlestickChartCard(
     onToggleSp2l: () -> Unit = {},
     onZoomIn: () -> Unit,
     onZoomOut: () -> Unit,
+    onPanChart: (Int) -> Unit = {},
+    onResetChartPan: () -> Unit = {},
     onRefreshAi: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = AurumTokens.colors
     var selectedCandleOffset by remember { mutableStateOf<Int?>(null) }
 
-    val visibleCandles = remember(state.candles, state.visibleCandleCount) {
-        if (state.candles.size <= state.visibleCandleCount) state.candles
-        else state.candles.takeLast(state.visibleCandleCount)
+    val visibleCandles = remember(state.candles, state.visibleCandleCount, state.chartPanOffset) {
+        val n = state.visibleCandleCount
+        if (state.candles.size <= n) state.candles
+        else {
+            val maxStart = state.candles.size - n
+            val start = (maxStart - state.chartPanOffset).coerceIn(0, maxStart)
+            state.candles.subList(start, start + n).toList()
+        }
     }
-    val startSliceOffset = (state.candles.size - visibleCandles.size).coerceAtLeast(0)
+    val startSliceOffset = remember(state.candles, state.visibleCandleCount, state.chartPanOffset) {
+        val n = state.visibleCandleCount
+        if (state.candles.size <= n) 0
+        else {
+            val maxStart = state.candles.size - n
+            (maxStart - state.chartPanOffset).coerceIn(0, maxStart)
+        }
+    }
 
     val readyIntel = (state.aiState as? AiAnalysisState.Ready)?.intelligence
     val inspectedCandle = selectedCandleOffset?.let { visibleCandles.getOrNull(it) } ?: visibleCandles.lastOrNull()
@@ -213,6 +229,18 @@ fun CandlestickChartCard(
                     .fillMaxWidth()
                     .height(chartHeight)
                     .padding(horizontal = 6.dp, vertical = 4.dp)
+                    .pointerInput(state.visibleCandleCount) {
+                        detectTransformGestures { _, pan, zoom, _ ->
+                            if (zoom > 1.05f) onZoomIn()
+                            else if (zoom < 0.95f) onZoomOut()
+                            val dx = pan.x
+                            if (kotlin.math.abs(dx) > 6f) {
+                                // drag right -> older candles (increase pan offset)
+                                val steps = (-dx / 28f).toInt().coerceIn(-4, 4)
+                                if (steps != 0) onPanChart(steps)
+                            }
+                        }
+                    }
             ) {
                 GoldCandlestickCanvas(
                     visibleCandles = visibleCandles,

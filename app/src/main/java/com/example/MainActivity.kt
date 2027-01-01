@@ -7,9 +7,14 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.example.ui.LocaleHelper
 import com.example.ui.MainWorkstationScreen
 import com.example.ui.TradingViewModel
+import com.example.ui.components.SplashWelcomeScreen
 import com.example.ui.theme.AurumTheme
 
 class MainActivity : ComponentActivity() {
@@ -25,16 +30,23 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
-        // Sync ViewModel language with stored preference so AI text matches UI
         tradingViewModel.setPreferPersian(LocaleHelper.isPersian(this))
         setContent {
             AurumTheme {
-                MainWorkstationScreen(
-                    viewModel = tradingViewModel,
-                    onToggleLanguage = {
-                        LocaleHelper.toggle(this)
-                    }
-                )
+                var showSplash by remember { mutableStateOf(true) }
+                if (showSplash) {
+                    SplashWelcomeScreen(
+                        preferPersian = LocaleHelper.isPersian(this),
+                        onEnter = { showSplash = false }
+                    )
+                } else {
+                    MainWorkstationScreen(
+                        viewModel = tradingViewModel,
+                        onToggleLanguage = {
+                            LocaleHelper.toggle(this)
+                        }
+                    )
+                }
             }
         }
     }
