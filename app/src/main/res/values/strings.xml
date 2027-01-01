@@ -62,4 +62,10 @@
     <string name="realized_pnl">Realized P&amp;L</string>
     <string name="unrealized_pnl">Unrealized P&amp;L</string>
     <string name="live_news_title">Live market news</string>
+
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="dashboard_title">Market Dashboard</string>
+    <string name="dashboard_subtitle">Overview, AI forecast and strategy radar</string>
+    <string name="market_overview">Market overview</string>
+    <string name="strategies_title">Active strategies</string>
 </resources>

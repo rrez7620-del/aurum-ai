@@ -52,6 +52,7 @@ import com.example.R
 import com.example.data.MacroCategory
 import com.example.data.MacroDriver
 import com.example.data.LiveNewsItem
+import com.example.data.NewsLocalizer
 import com.example.ui.TradingUiState
 import com.example.ui.theme.AurumTokens
 import com.example.ui.theme.MonoTextStyles
@@ -161,7 +162,7 @@ fun FundamentalHeatmapCard(
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     state.liveNews.take(6).forEach { item ->
-                        LiveNewsRow(item = item)
+                        LiveNewsRow(item = item, preferPersian = state.preferPersian)
                     }
                 }
             }
@@ -439,7 +440,7 @@ private fun categoryIcon(category: MacroCategory): ImageVector = when (category)
 }
 
 @Composable
-private fun LiveNewsRow(item: LiveNewsItem) {
+private fun LiveNewsRow(item: LiveNewsItem, preferPersian: Boolean) {
     val colors = AurumTokens.colors
     val accent = when {
         item.impactScore >= 0.25f -> colors.bullBright
@@ -465,14 +466,14 @@ private fun LiveNewsRow(item: LiveNewsItem) {
         Spacer(modifier = Modifier.width(8.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = item.title,
+                text = NewsLocalizer.displayTitle(item, preferPersian),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                 color = colors.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "${item.source} · ${item.publishedAgo}",
+                text = NewsLocalizer.displayMeta(item, preferPersian),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.textMuted
             )

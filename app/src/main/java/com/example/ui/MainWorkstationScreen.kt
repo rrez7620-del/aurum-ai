@@ -30,6 +30,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.CandlestickChart
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.CandlestickChart
 import androidx.compose.material.icons.rounded.GridView
@@ -62,6 +64,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.R
 import com.example.ui.components.CandlestickChartCard
+import com.example.ui.components.DashboardScreen
 import com.example.ui.components.FundamentalHeatmapCard
 import com.example.ui.components.QuickOrderExecutionBar
 import com.example.ui.components.TerminalHeader
@@ -283,6 +286,10 @@ private fun CompactWorkstationLayout(
             label = "tab_content"
         ) { tab ->
             when (tab) {
+                WorkstationTab.DASHBOARD -> {
+                    DashboardScreen(state = state)
+                }
+
                 WorkstationTab.TERMINAL -> {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         CandlestickChartCard(
@@ -347,11 +354,13 @@ private fun WorkstationBottomNav(
         WorkstationTab.entries.forEach { tab ->
             val selected = tab == selectedTab
             val icon = when (tab) {
+                WorkstationTab.DASHBOARD -> if (selected) Icons.Rounded.Dashboard else Icons.Outlined.Dashboard
                 WorkstationTab.TERMINAL -> if (selected) Icons.Rounded.CandlestickChart else Icons.Outlined.CandlestickChart
                 WorkstationTab.HEATMAP -> if (selected) Icons.Rounded.GridView else Icons.Outlined.GridView
                 WorkstationTab.CONSOLE -> if (selected) Icons.Rounded.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet
             }
             val labelText = when (tab) {
+                WorkstationTab.DASHBOARD -> stringResource(R.string.nav_dashboard)
                 WorkstationTab.TERMINAL -> stringResource(R.string.nav_terminal)
                 WorkstationTab.HEATMAP -> stringResource(R.string.nav_heatmap)
                 WorkstationTab.CONSOLE -> if (openPositionCount > 0) "${stringResource(R.string.nav_console)} ($openPositionCount)" else stringResource(R.string.nav_console)

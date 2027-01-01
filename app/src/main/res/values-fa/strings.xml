@@ -62,4 +62,10 @@
     <string name="realized_pnl">سود/زیان محقق‌شده</string>
     <string name="unrealized_pnl">سود/زیان باز</string>
     <string name="live_news_title">اخبار زنده بازار</string>
+
+    <string name="nav_dashboard">داشبورد</string>
+    <string name="dashboard_title">داشبورد بازار</string>
+    <string name="dashboard_subtitle">نمای کلی، پیش‌بینی AI و رادار استراتژی</string>
+    <string name="market_overview">نمای کلی بازار</string>
+    <string name="strategies_title">استراتژی‌های فعال</string>
 </resources>
