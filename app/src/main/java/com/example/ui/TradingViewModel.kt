@@ -16,6 +16,7 @@ import com.example.data.TradeRecord
 import com.example.data.TradeSide
 import com.example.data.TradingDatabase
 import com.example.data.TradingRepository
+import com.example.data.remote.LiveMarketRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,7 +54,10 @@ data class TradingUiState(
     val takeProfitOffset: Double = 18.0,
     val useSlTp: Boolean = true,
     val lastMessage: String? = null,
-    val tickPulse: Int = 0
+    val tickPulse: Int = 0,
+    val isLiveFeed: Boolean = false,
+    val feedSource: String = "SIM FEED",
+    val isRefreshingFeed: Boolean = false
 ) {
     val currentSpotPrice: Double get() = candles.lastOrNull()?.close ?: 2742.50
     val spread: Double get() = 0.24
@@ -131,6 +135,7 @@ data class TradingUiState(
 class TradingViewModel(application: Application) : AndroidViewModel(application) {
 
     private val marketEngine = MarketEngine()
+    private val liveMarket = LiveMarketRepository()
     private val aiRepository: AiRepository = PlaceholderAiRepository()
     private val repository: TradingRepository = TradingRepository(
         TradingDatabase.getInstance(application).tradeDao()
@@ -143,7 +148,10 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
         TradingUiState(
             candles = initialCandles,
             macroDrivers = initialDrivers,
-            selectedDriverId = initialDrivers.firstOrNull { it.id == "geopolitics" }?.id ?: initialDrivers.first().id
+            selectedDriverId = initialDrivers.firstOrNull { it.id == "geopolitics" }?.id
+                ?: initialDrivers.first().id,
+            isLiveFeed = false,
+            feedSource = "SIM FEED"
         )
     )
     val uiState: StateFlow<TradingUiState> = _uiState.asStateFlow()
@@ -167,8 +175,57 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
             }
         }
 
+        // First attempt to pull real market data, then keep a light simulation layer on top
+        refreshLiveFeed(force = true)
         refreshAiAnalysis()
         startLiveSimulation()
+        startPeriodicLiveRefresh()
+    }
+
+    /** Pull real XAU/USD (Gold) candles from Yahoo Finance. Falls back to simulation on failure. */
+    fun refreshLiveFeed(force: Boolean = false) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isRefreshingFeed = true) }
+            val tf = _uiState.value.timeframe
+            val result = liveMarket.fetchCandles(tf, desiredCount = 56)
+            result.onSuccess { live ->
+                _uiState.update { state ->
+                    state.copy(
+                        candles = live.candles,
+                        isLiveFeed = true,
+                        feedSource = live.source,
+                        isRefreshingFeed = false,
+                        lastMessage = "Live feed connected · ${live.source}"
+                    )
+                }
+                // Re-seed paper account reference price once we have a real spot
+                repository.ensureInitialized(live.lastPrice)
+                refreshAiAnalysis(silent = true)
+            }.onFailure { err ->
+                // Keep existing (sim) candles; just mark feed status
+                _uiState.update { state ->
+                    state.copy(
+                        isLiveFeed = false,
+                        feedSource = "SIM FEED",
+                        isRefreshingFeed = false,
+                        lastMessage = if (force) {
+                            "Live feed unavailable · using simulation (${err.message?.take(60) ?: "network error"})"
+                        } else state.lastMessage
+                    )
+                }
+            }
+        }
+    }
+
+    private fun startPeriodicLiveRefresh() {
+        viewModelScope.launch {
+            while (true) {
+                delay(60_000L) // refresh full series every 60s
+                if (!_uiState.value.isFeedPaused) {
+                    refreshLiveFeed(force = false)
+                }
+            }
+        }
     }
 
     private fun startLiveSimulation() {
@@ -178,6 +235,8 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
                 if (!_uiState.value.isFeedPaused) {
                     tickCounter++
                     _uiState.update { state ->
+                        // When live feed is active we still apply a very light tick so the
+                        // last candle breathes; otherwise full simulation path is used.
                         val nextCandles = marketEngine.applyLiveTick(
                             candles = state.candles,
                             timeframe = state.timeframe,
@@ -194,7 +253,6 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
                             tickPulse = state.tickPulse + 1
                         )
                     }
-                    // Refresh AI trend alignment subtly when a new candle rolls over
                     if (tickCounter % 14 == 0) {
                         refreshAiAnalysis(silent = true)
                     }
@@ -209,9 +267,18 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
 
     fun selectTimeframe(timeframe: Timeframe) {
         if (_uiState.value.timeframe == timeframe) return
+        // Switch to sim series immediately for responsiveness, then pull live data
         val newSeries = marketEngine.generateSeries(timeframe, count = 56)
-        _uiState.update { it.copy(timeframe = timeframe, candles = newSeries) }
+        _uiState.update {
+            it.copy(
+                timeframe = timeframe,
+                candles = newSeries,
+                isLiveFeed = false,
+                feedSource = "SIM FEED"
+            )
+        }
         refreshAiAnalysis()
+        refreshLiveFeed(force = true)
     }
 
     fun toggleFeedPaused() {

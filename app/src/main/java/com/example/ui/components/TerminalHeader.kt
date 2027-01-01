@@ -185,10 +185,20 @@ private fun BrandTitleCluster(
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(if (state.isFeedPaused) colors.neutralMutedBg else colors.cyanMutedBg)
+                        .background(
+                            when {
+                                state.isFeedPaused -> colors.neutralMutedBg
+                                state.isLiveFeed -> colors.cyanMutedBg
+                                else -> colors.neutralMutedBg
+                            }
+                        )
                         .border(
                             0.5.dp,
-                            (if (state.isFeedPaused) colors.neutral else colors.cyan).copy(alpha = 0.5f),
+                            when {
+                                state.isFeedPaused -> colors.neutral
+                                state.isLiveFeed -> colors.cyan
+                                else -> colors.gold
+                            }.copy(alpha = 0.5f),
                             RoundedCornerShape(6.dp)
                         )
                         .padding(horizontal = 6.dp, vertical = 2.dp),
@@ -199,13 +209,27 @@ private fun BrandTitleCluster(
                             .size(5.dp)
                             .alpha(if (state.isFeedPaused) 0.8f else pulseAlpha)
                             .clip(CircleShape)
-                            .background(if (state.isFeedPaused) colors.neutral else colors.cyanBright)
+                            .background(
+                                when {
+                                    state.isFeedPaused -> colors.neutral
+                                    state.isLiveFeed -> colors.cyanBright
+                                    else -> colors.gold
+                                }
+                            )
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (state.isFeedPaused) "PAUSED" else stringResource(R.string.sim_feed_badge),
+                        text = when {
+                            state.isFeedPaused -> "PAUSED"
+                            state.isLiveFeed -> stringResource(R.string.live_feed_badge)
+                            else -> stringResource(R.string.sim_feed_badge)
+                        },
                         style = MonoTextStyles.MicroBadge,
-                        color = if (state.isFeedPaused) colors.neutral else colors.cyanBright
+                        color = when {
+                            state.isFeedPaused -> colors.neutral
+                            state.isLiveFeed -> colors.cyanBright
+                            else -> colors.gold
+                        }
                     )
                 }
             }
