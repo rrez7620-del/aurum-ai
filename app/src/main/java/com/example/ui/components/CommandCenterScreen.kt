@@ -22,13 +22,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CandlestickChart
-import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SmartToy
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Timeline
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -152,10 +150,18 @@ fun CommandCenterScreen(
 
         // Stats strip
         Row(Modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatChip(if (fa) "معاملات" else "TRADES", "${state.closedTrades.size}", colors.cyanBright, Modifier.weight(1f))
-            StatChip(if (fa) "برد" else "WINS", "$wins", colors.bullBright, Modifier.weight(1f))
-            StatChip(if (fa) "باخت" else "LOSS", "$losses", colors.bearBright, Modifier.weight(1f))
-            StatChip("SP2L", "${state.sp2lSetups.size}", colors.goldBright, Modifier.weight(1f))
+            Box(Modifier.weight(1f)) {
+                StatChip(if (fa) "معاملات" else "TRADES", "${state.closedTrades.size}", colors.cyanBright)
+            }
+            Box(Modifier.weight(1f)) {
+                StatChip(if (fa) "برد" else "WINS", "$wins", colors.bullBright)
+            }
+            Box(Modifier.weight(1f)) {
+                StatChip(if (fa) "باخت" else "LOSS", "$losses", colors.bearBright)
+            }
+            Box(Modifier.weight(1f)) {
+                StatChip("SP2L", "${state.sp2lSetups.size}", colors.goldBright)
+            }
         }
 
         // Agent modules
@@ -264,9 +270,15 @@ fun CommandCenterScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MiniMetric(if (fa) "مسدود" else "BLOCKED", "0", colors.bearBright, Modifier.weight(1f))
-                    MiniMetric(if (fa) "تخصیص" else "ALLOC", "${(state.usedMargin / state.equity.coerceAtLeast(1.0) * 100).toInt().coerceIn(0, 99)}%", colors.gold, Modifier.weight(1f))
-                    MiniMetric("P&L", PriceFormat.signedUsd(state.unrealizedPnl + state.totalRealizedPnl), colors.bullBright, Modifier.weight(1f))
+                    Box(Modifier.weight(1f)) {
+                        MiniMetric(if (fa) "مسدود" else "BLOCKED", "0", colors.bearBright)
+                    }
+                    Box(Modifier.weight(1f)) {
+                        MiniMetric(if (fa) "تخصیص" else "ALLOC", "${(state.usedMargin / state.equity.coerceAtLeast(1.0) * 100).toInt().coerceIn(0, 99)}%", colors.gold)
+                    }
+                    Box(Modifier.weight(1f)) {
+                        MiniMetric("P&L", PriceFormat.signedUsd(state.unrealizedPnl + state.totalRealizedPnl), colors.bullBright)
+                    }
                 }
             }
         }
@@ -423,10 +435,11 @@ fun CommandCenterScreen(
 }
 
 @Composable
-private fun StatChip(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
+private fun StatChip(label: String, value: String, accent: Color) {
     val colors = AurumTokens.colors
     Column(
-        modifier
+        Modifier
+            .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(Color(0xFF0C111A))
             .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
@@ -467,9 +480,10 @@ private fun AgentCard(
 }
 
 @Composable
-private fun MiniMetric(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
+private fun MiniMetric(label: String, value: String, accent: Color) {
     Column(
-        modifier
+        Modifier
+            .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
             .background(Color(0xFF0C121C))
             .padding(8.dp)
