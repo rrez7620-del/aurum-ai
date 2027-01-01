@@ -103,7 +103,7 @@ fun FundamentalHeatmapCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "Global macro pressure on XAU/USD",
+                        text = stringResource(R.string.heatmap_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textMuted
                     )
@@ -256,13 +256,13 @@ private fun MacroBiasGauge(score: Float) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("BEARISH (-1.0)", style = MaterialTheme.typography.labelSmall, color = colors.bearBright.copy(alpha = 0.8f))
+            Text(stringResource(R.string.bearish_scale), style = MaterialTheme.typography.labelSmall, color = colors.bearBright.copy(alpha = 0.8f))
             Text(
                 text = "NET ${String.format(Locale.US, "%+.2f", score)}",
                 style = MonoTextStyles.MicroBadge,
                 color = colors.goldBright
             )
-            Text("BULLISH (+1.0)", style = MaterialTheme.typography.labelSmall, color = colors.bullBright.copy(alpha = 0.8f))
+            Text(stringResource(R.string.bullish_scale), style = MaterialTheme.typography.labelSmall, color = colors.bullBright.copy(alpha = 0.8f))
         }
         Box(
             modifier = Modifier

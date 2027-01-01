@@ -55,6 +55,7 @@ fun TerminalHeader(
     state: TradingUiState,
     isWideLayout: Boolean,
     onTogglePause: () -> Unit,
+    onToggleLanguage: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = AurumTokens.colors
@@ -117,6 +118,7 @@ fun TerminalHeader(
                         compact = true
                     )
                     BidAskCluster(state = state)
+                    LanguageToggleButton(preferPersian = state.preferPersian, onToggle = onToggleLanguage)
                     FeedToggleButton(isPaused = state.isFeedPaused, onTogglePause = onTogglePause)
                 }
             }
@@ -133,7 +135,10 @@ fun TerminalHeader(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     BrandTitleCluster(previewPainter = previewPainter, state = state, pulseAlpha = pulseAlpha)
-                    FeedToggleButton(isPaused = state.isFeedPaused, onTogglePause = onTogglePause)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        LanguageToggleButton(preferPersian = state.preferPersian, onToggle = onToggleLanguage)
+                        FeedToggleButton(isPaused = state.isFeedPaused, onTogglePause = onTogglePause)
+                    }
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -220,7 +225,7 @@ private fun BrandTitleCluster(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = when {
-                            state.isFeedPaused -> "PAUSED"
+                            state.isFeedPaused -> stringResource(R.string.paused_badge)
                             state.isLiveFeed -> stringResource(R.string.live_feed_badge)
                             else -> stringResource(R.string.sim_feed_badge)
                         },
@@ -328,7 +333,30 @@ private fun BidAskCluster(state: TradingUiState) {
 }
 
 @Composable
+private fun LanguageToggleButton(
+    preferPersian: Boolean,
+    onToggle: () -> Unit
+) {
+    val colors = AurumTokens.colors
+    Surface(
+        onClick = onToggle,
+        shape = RoundedCornerShape(10.dp),
+        color = colors.elevatedBg,
+        border = BorderStroke(1.dp, colors.border),
+        modifier = Modifier.testTag("toggle_language_button")
+    ) {
+        Text(
+            text = if (preferPersian) "EN" else "فا",
+            style = MonoTextStyles.MicroBadge.copy(fontWeight = FontWeight.Bold),
+            color = colors.goldBright,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+        )
+    }
+}
+
+@Composable
 private fun FeedToggleButton(
+
     isPaused: Boolean,
     onTogglePause: () -> Unit
 ) {

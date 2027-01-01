@@ -185,7 +185,8 @@ private fun WideWorkstationLayout(
         TerminalHeader(
             state = state,
             isWideLayout = true,
-            onTogglePause = viewModel::toggleFeedPaused
+            onTogglePause = viewModel::toggleFeedPaused,
+            onToggleLanguage = onToggleLanguage
         )
 
         Row(
@@ -264,7 +265,8 @@ private fun CompactWorkstationLayout(
         TerminalHeader(
             state = state,
             isWideLayout = false,
-            onTogglePause = viewModel::toggleFeedPaused
+            onTogglePause = viewModel::toggleFeedPaused,
+            onToggleLanguage = onToggleLanguage
         )
 
         AnimatedContent(

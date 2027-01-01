@@ -57,17 +57,17 @@ class GeminiAiRepository : AiRepository {
     override suspend fun analyzeChart(
         candles: List<Candle>,
         timeframe: Timeframe,
-        macroDrivers: List<MacroDriver>
+        macroDrivers: List<MacroDriver>,
+        preferPersian: Boolean
     ): AiChartIntelligence = withContext(Dispatchers.IO) {
         val key = resolveApiKey()
         if (key.isNullOrBlank()) {
-            return@withContext fallback.analyzeChart(candles, timeframe, macroDrivers)
-                .copy(isSamplePreview = true)
+            return@withContext fallback.analyzeChart(candles, timeframe, macroDrivers, preferPersian)
         }
 
         runCatching {
-            val local = fallback.analyzeChart(candles, timeframe, macroDrivers)
-            val prompt = buildPrompt(candles, timeframe, macroDrivers, local)
+            val local = fallback.analyzeChart(candles, timeframe, macroDrivers, preferPersian)
+            val prompt = buildPrompt(candles, timeframe, macroDrivers, local, preferPersian)
             val response = api.generateContent(
                 apiKey = key,
                 body = GeminiRequest(
@@ -86,13 +86,12 @@ class GeminiAiRepository : AiRepository {
                 .orEmpty()
 
             if (text.isBlank()) {
-                local.copy(isSamplePreview = false)
+                local
             } else {
-                mergeGeminiText(local, text)
+                mergeGeminiText(local, text, preferPersian)
             }
         }.getOrElse {
-            fallback.analyzeChart(candles, timeframe, macroDrivers)
-                .copy(isSamplePreview = true)
+            fallback.analyzeChart(candles, timeframe, macroDrivers, preferPersian)
         }
     }
 
@@ -100,15 +99,21 @@ class GeminiAiRepository : AiRepository {
         candles: List<Candle>,
         timeframe: Timeframe,
         macroDrivers: List<MacroDriver>,
-        local: AiChartIntelligence
+        local: AiChartIntelligence,
+        preferPersian: Boolean
     ): String {
         val last = candles.lastOrNull()
         val first = candles.firstOrNull()
         val macroSummary = macroDrivers.take(4).joinToString(" | ") {
             "${it.category.shortLabel}: ${it.metricValue} (impact ${"%.2f".format(Locale.US, it.impactScore)})"
         }
+        val langRule = if (preferPersian) {
+            "Reply entirely in Persian (Farsi). Use clear trading Persian."
+        } else {
+            "Reply in English, concise, no markdown lists."
+        }
         return """
-You are a senior gold (XAU/USD) desk analyst. Reply in English, concise, no markdown lists.
+You are a senior gold (XAU/USD) desk analyst. $langRule
 Given:
 - Timeframe: ${timeframe.label}
 - Bars: ${candles.size}
@@ -120,13 +125,13 @@ Given:
 - Macro snapshot: $macroSummary
 
 Write 3 short lines:
-1) BIAS: one of BULLISH BIAS / BEARISH BIAS / CAUTIOUS RANGE plus confidence 50-90
+1) BIAS: bullish / bearish / range + confidence 50-90
 2) SUMMARY: one sentence on structure + macro
 3) NOTE: one tactical sentence for traders
 """.trimIndent()
     }
 
-    private fun mergeGeminiText(local: AiChartIntelligence, text: String): AiChartIntelligence {
+    private fun mergeGeminiText(local: AiChartIntelligence, text: String, preferPersian: Boolean): AiChartIntelligence {
         val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
         var bias = local.bias
         var confidence = local.confidencePercent

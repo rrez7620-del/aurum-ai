@@ -99,7 +99,7 @@ fun QuickOrderExecutionBar(
             ) {
                 Column {
                     Text(
-                        text = "PAPER EQUITY",
+                        text = stringResource(R.string.paper_equity),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.textMuted
                     )
@@ -140,7 +140,7 @@ fun QuickOrderExecutionBar(
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = "LOTS",
+                            text = stringResource(R.string.lots),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.textMuted
                         )
@@ -328,8 +328,8 @@ fun VirtualTradingConsoleCard(
             containerColor = colors.cardBg,
             titleContentColor = colors.textPrimary,
             textContentColor = colors.textSecondary,
-            title = { Text("Reset Virtual Account?", style = MaterialTheme.typography.titleMedium) },
-            text = { Text("This clears all simulated positions and trade history and restores your paper balance to $100,000.00.") },
+            title = { Text(stringResource(R.string.reset_dialog_title), style = MaterialTheme.typography.titleMedium) },
+            text = { Text(stringResource(R.string.reset_dialog_body)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -338,12 +338,12 @@ fun VirtualTradingConsoleCard(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = colors.gold, contentColor = colors.voidBg)
                 ) {
-                    Text("Reset")
+                    Text(stringResource(R.string.reset))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmReset = false }) {
-                    Text("Cancel", color = colors.textSecondary)
+                    Text(stringResource(R.string.cancel), color = colors.textSecondary)
                 }
             }
         )

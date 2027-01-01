@@ -59,7 +59,8 @@ data class TradingUiState(
     val tickPulse: Int = 0,
     val isLiveFeed: Boolean = false,
     val feedSource: String = "SIM FEED",
-    val isRefreshingFeed: Boolean = false
+    val isRefreshingFeed: Boolean = false,
+    val preferPersian: Boolean = false
 ) {
     val currentSpotPrice: Double get() = candles.lastOrNull()?.close ?: 2742.50
     val spread: Double get() = 0.24
@@ -340,7 +341,14 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { it.copy(takeProfitOffset = value.coerceIn(4.0, 80.0)) }
     }
 
+    fun setPreferPersian(enabled: Boolean) {
+        if (_uiState.value.preferPersian == enabled) return
+        _uiState.update { it.copy(preferPersian = enabled) }
+        refreshAiAnalysis()
+    }
+
     fun refreshAiAnalysis(silent: Boolean = false) {
+
         viewModelScope.launch {
             if (!silent) {
                 _uiState.update { it.copy(aiState = AiAnalysisState.Loading) }
@@ -350,7 +358,8 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
                 val result = aiRepository.analyzeChart(
                     candles = snapshot.candles,
                     timeframe = snapshot.timeframe,
-                    macroDrivers = snapshot.macroDrivers
+                    macroDrivers = snapshot.macroDrivers,
+                    preferPersian = snapshot.preferPersian
                 )
                 _uiState.update { it.copy(aiState = AiAnalysisState.Ready(result)) }
             } catch (e: Exception) {
