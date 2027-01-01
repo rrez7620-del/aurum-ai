@@ -1,60 +1,76 @@
 # Aurum AI — Windows Desktop
 
-نسخه ویندوز همراه با:
+میز کار ویندوز برای طلا + SP2L + ربات‌های MetaTrader 5.
 
-- داشبورد قیمت زنده طلا (Yahoo Finance / GC=F)
-- تشخیص استراتژی **SP2L** روی چارت
-- ویرایشگر کد **MQL5 / MQL4** برای ربات متاتریدر
-- خروجی مستقیم به پوشه Experts متاتریدر ۵
-- قالب آماده `Aurum_SP2L_EA.mq5` برای Strategy Tester
+## قابلیت‌ها
 
-## نصب (ویندوز)
+| بخش | توضیح |
+|-----|--------|
+| Dashboard | قیمت زنده GC=F + اخبار |
+| Chart + SP2L | چارت و تشخیص ستاپ SP2L |
+| MetaTrader Bot | ویرایشگر MQL5 + ۵ قالب استراتژی |
+| Demo Account | اتصال به حساب Demo از طریق MT5 |
+| EXE | ساخت فایل اجرایی یک‌کلیکه |
+
+### قالب‌های Expert Advisor
+
+- `Aurum_SP2L_EA.mq5` — اسپایک + P-Gap + پولبک
+- `Aurum_EMA_Cross_EA.mq5` — تقاطع EMA 9/21
+- `Aurum_RSI_Reversal_EA.mq5` — بازگشت RSI
+- `Aurum_SR_Breakout_EA.mq5` — شکست سقف/کف
+- `Aurum_Trend_Pullback_EA.mq5` — پولبک به EMA روند
+
+## نصب سریع
 
 ```bat
 cd windows-app
+run.bat
+```
+
+یا دستی:
+
+```bat
 py -3 -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 python main.py
 ```
 
-### ساخت فایل اجرایی (اختیاری)
+## ساخت EXE
 
 ```bat
-pip install pyinstaller
-pyinstaller --noconfirm --windowed --name AurumAI main.py
+build_exe.bat
 ```
 
-خروجی در `dist\AurumAI\AurumAI.exe`
+خروجی: `dist\AurumAI\AurumAI.exe`
 
-## متاتریدر — افزودن و تست بات
+## اتصال حساب Demo (MT5)
 
-1. در برنامه تب **MetaTrader Bot** را باز کنید.
-2. قالب SP2L را لود کنید یا فایل `.mq5` خود را Open کنید.
-3. کد را ویرایش کنید → **Export to MT5 Experts** یا Save as.
-4. در **MetaEditor**: Compile با `F7`.
-5. در **MT5**: `Ctrl+R` (Strategy Tester)  
-   - Expert: `Aurum_SP2L_EA`  
-   - Symbol: `XAUUSD`  
-   - Period: M5 / M15 / H1  
-   - بک‌تست بگیرید، سپس Demo.
+1. MetaTrader 5 را نصب و با **Demo** لاگین کنید.
+2. در برنامه تب **Demo Account**.
+3. اگر ترمینال از قبل باز و لاگین است → فقط **Connect / Refresh**.
+4. در غیر این صورت Login / Password / Server بروکر Demo را وارد کنید.
+5. موجودی، اکوئیتی و پوزیشن‌های باز نمایش داده می‌شود.
 
-مسیر معمول Experts:
+پکیج `MetaTrader5` فقط روی ویندوز و با ترمینال نصب‌شده کار می‌کند.
 
-`C:\Users\<USER>\AppData\Roaming\MetaQuotes\Terminal\<TERMINAL_ID>\MQL5\Experts\`
+## تست بات در Strategy Tester
+
+1. تب **MetaTrader Bot** → یکی از قالب‌ها (SP2L / EMA / RSI / …)
+2. **Export MT5** → فایل می‌رود داخل `MQL5\Experts`
+3. MetaEditor → `F7` Compile
+4. MT5 → `Ctrl+R` Strategy Tester → نماد `XAUUSD` → Start
 
 ## ساختار
 
 ```
 windows-app/
-  main.py              # UI اصلی
-  market_data.py       # داده زنده
-  sp2l.py              # موتور SP2L
-  mql5/Aurum_SP2L_EA.mq5
+  main.py
+  market_data.py
+  sp2l.py
+  broker_demo.py
+  mql5/*.mq5
+  run.bat
+  build_exe.bat
   requirements.txt
 ```
-
-## محدودیت‌ها
-
-- ربات‌ها **داخل** ترمینال MetaTrader اجرا می‌شوند؛ این اپ محیط تحلیل + کدنویسی/خروجی است.
-- داده چارت دسکتاپ از Yahoo (آتی طلا GC=F) است؛ نماد بروکر در تستر ممکن است اسپرد/ساعت متفاوت داشته باشد.
