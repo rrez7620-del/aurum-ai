@@ -11,6 +11,8 @@ import com.example.data.ExecutionMarker
 import com.example.data.MacroDriver
 import com.example.data.MarketEngine
 import com.example.data.PlaceholderAiRepository
+import com.example.data.remote.GeminiAiRepository
+import com.example.data.remote.MacroNewsRepository
 import com.example.data.Timeframe
 import com.example.data.TradeRecord
 import com.example.data.TradeSide
@@ -136,7 +138,8 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
 
     private val marketEngine = MarketEngine()
     private val liveMarket = LiveMarketRepository()
-    private val aiRepository: AiRepository = PlaceholderAiRepository()
+    private val macroNews = MacroNewsRepository()
+    private val aiRepository: AiRepository = GeminiAiRepository()
     private val repository: TradingRepository = TradingRepository(
         TradingDatabase.getInstance(application).tradeDao()
     )
@@ -189,9 +192,14 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
             val tf = _uiState.value.timeframe
             val result = liveMarket.fetchCandles(tf, desiredCount = 56)
             result.onSuccess { live ->
+                val sessionOpen = live.candles.firstOrNull()?.open ?: live.lastPrice
+                val drivers = runCatching {
+                    macroNews.fetchMacroDrivers(live.lastPrice, sessionOpen)
+                }.getOrDefault(_uiState.value.macroDrivers)
                 _uiState.update { state ->
                     state.copy(
                         candles = live.candles,
+                        macroDrivers = drivers.ifEmpty { state.macroDrivers },
                         isLiveFeed = true,
                         feedSource = live.source,
                         isRefreshingFeed = false,
