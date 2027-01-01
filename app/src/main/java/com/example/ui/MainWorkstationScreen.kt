@@ -153,6 +153,7 @@ fun MainWorkstationScreen(
                     WideWorkstationLayout(
                         state = state,
                         viewModel = viewModel,
+                        onToggleLanguage = onToggleLanguage,
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
@@ -164,6 +165,7 @@ fun MainWorkstationScreen(
                     CompactWorkstationLayout(
                         state = state,
                         viewModel = viewModel,
+                        onToggleLanguage = onToggleLanguage,
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
@@ -178,6 +180,7 @@ fun MainWorkstationScreen(
 private fun WideWorkstationLayout(
     state: TradingUiState,
     viewModel: TradingViewModel,
+    onToggleLanguage: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -257,6 +260,7 @@ private fun WideWorkstationLayout(
 private fun CompactWorkstationLayout(
     state: TradingUiState,
     viewModel: TradingViewModel,
+    onToggleLanguage: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
