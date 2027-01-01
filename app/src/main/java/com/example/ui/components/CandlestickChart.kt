@@ -91,6 +91,7 @@ fun CandlestickChartCard(
     onToggleTrendLines: () -> Unit,
     onToggleZones: () -> Unit,
     onToggleTradeMarkers: () -> Unit,
+    onToggleSp2l: () -> Unit = {},
     onZoomIn: () -> Unit,
     onZoomOut: () -> Unit,
     onRefreshAi: () -> Unit,
@@ -289,13 +290,14 @@ fun CandlestickChartCard(
                         active = state.showTradeMarkers,
                         accent = colors.bullBright,
                         onClick = onToggleTradeMarkers,
+                        tag = "toggle_trade_markers"
                     )
                     OverlayTogglePill(
                         label = if (state.sp2lSetups.isEmpty()) "SP2L" else "SP2L ${state.sp2lSetups.size}",
                         active = state.showSp2l,
                         accent = colors.goldBright,
                         onClick = onToggleSp2l,
-                        tag = "toggle_trade_markers"
+                        tag = "toggle_sp2l"
                     )
                 }
                 Spacer(modifier = Modifier.width(6.dp))
