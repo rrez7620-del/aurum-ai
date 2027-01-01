@@ -12,9 +12,9 @@ input string InpSymbolHint   = "XAUUSD or XAUUSDm"; // broker gold symbol
 input double InpBaseLot      = 0.10;   // first layer lot
 input double InpLotMult      = 1.5;    // lot multiplier each new layer (viral clips often ~1.5–3)
 input int    InpMaxLayers    = 6;      // hard cap on open positions
-input int    InpGridPoints   = 300;    // distance between layers (points). Gold often 10pt=$0.1
-input double InpTakeProfit$  = 50.0;   // close ALL when total floating profit reaches this $
-input double InpMaxFloatLoss$= 500.0;  // emergency close if floating loss worse than this
+input int    InpGridPoints   = 300;    // distance between layers (points). Gold often 10pt=0.1 USD
+input double InpTakeProfitUSD  = 50.0;   // close ALL when total floating profit reaches this USD
+input double InpMaxFloatLossUSD= 500.0;  // emergency close if floating loss worse than this
 input double InpMaxMarginPct = 80.0;   // stop opening if margin level below this %
 input int    InpMagic        = 202799;
 input int    InpSlippage     = 50;
@@ -119,7 +119,8 @@ void CloseAllOurs()
          req.type = ORDER_TYPE_BUY;
          req.price = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
       }
-      OrderSend(req, res);
+      if(!OrderSend(req, res))
+         Print("Close failed ticket=", t, " err=", GetLastError());
    }
 }
 
@@ -136,14 +137,19 @@ bool OpenPos(ENUM_ORDER_TYPE type, double lot)
    req.magic = InpMagic;
    req.type_filling = ORDER_FILLING_IOC;
    // no SL/TP per ticket — basket managed by equity targets (like many viral grids)
-   return OrderSend(req, res);
+   if(!OrderSend(req, res))
+   {
+      Print("Open failed type=", type, " lot=", lot, " err=", GetLastError());
+      return false;
+   }
+   return true;
 }
 
 void ManageBasket()
 {
    double fp = TotalProfitOur();
-   if(fp >= InpTakeProfit$) { CloseAllOurs(); return; }
-   if(fp <= -MathAbs(InpMaxFloatLoss$)) { CloseAllOurs(); return; }
+   if(fp >= InpTakeProfitUSD) { CloseAllOurs(); return; }
+   if(fp <= -MathAbs(InpMaxFloatLossUSD)) { CloseAllOurs(); return; }
 }
 
 void TryAddLayer()
