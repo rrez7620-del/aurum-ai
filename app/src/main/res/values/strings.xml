@@ -61,4 +61,5 @@
     <string name="margin_required">Margin required</string>
     <string name="realized_pnl">Realized P&amp;L</string>
     <string name="unrealized_pnl">Unrealized P&amp;L</string>
+    <string name="live_news_title">Live market news</string>
 </resources>

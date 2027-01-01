@@ -132,3 +132,47 @@ sealed interface AiAnalysisState {
     data class Ready(val intelligence: AiChartIntelligence) : AiAnalysisState
     data class Error(val message: String) : AiAnalysisState
 }
+
+enum class Sp2lSide { LONG, SHORT }
+
+enum class Sp2lPhase {
+    PATTERN_FORMED,   // 3-candle pattern + P-Gap ready
+    WAITING_PULLBACK, // waiting first corrective trigger
+    ENTRY_ARMED,      // entry level known
+    ACTIVE            // levels drawn for trade management
+}
+
+@Immutable
+data class Sp2lSetup(
+    val id: String,
+    val side: Sp2lSide,
+    val phase: Sp2lPhase,
+    val baseIndex: Int,
+    val spikeIndex: Int,
+    val confirmIndex: Int,
+    val baseHigh: Double,
+    val baseLow: Double,
+    val spikeHigh: Double,
+    val spikeLow: Double,
+    val pGapTop: Double,
+    val pGapBottom: Double,
+    val entryPrice: Double?,
+    val stopLoss: Double,
+    val takeProfit1: Double?,
+    val takeProfit2: Double?,
+    val risk: Double,
+    val bodyRatio: Double,
+    val spikeMultiple: Double,
+    val note: String
+)
+
+@Immutable
+data class LiveNewsItem(
+    val id: String,
+    val title: String,
+    val source: String,
+    val publishedAgo: String,
+    val impactScore: Float, // -1 bearish gold .. +1 bullish gold
+    val category: MacroCategory,
+    val summary: String
+)

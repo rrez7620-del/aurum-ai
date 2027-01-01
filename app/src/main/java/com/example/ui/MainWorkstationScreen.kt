@@ -216,6 +216,7 @@ private fun WideWorkstationLayout(
                     onToggleTrendLines = viewModel::toggleTrendLines,
                     onToggleZones = viewModel::toggleZones,
                     onToggleTradeMarkers = viewModel::toggleTradeMarkers,
+                    onToggleSp2l = viewModel::toggleSp2l,
                     onZoomIn = viewModel::zoomIn,
                     onZoomOut = viewModel::zoomOut,
                     onRefreshAi = { viewModel.refreshAiAnalysis() }
@@ -291,6 +292,7 @@ private fun CompactWorkstationLayout(
                             onToggleTrendLines = viewModel::toggleTrendLines,
                             onToggleZones = viewModel::toggleZones,
                             onToggleTradeMarkers = viewModel::toggleTradeMarkers,
+                    onToggleSp2l = viewModel::toggleSp2l,
                             onZoomIn = viewModel::zoomIn,
                             onZoomOut = viewModel::zoomOut,
                             onRefreshAi = { viewModel.refreshAiAnalysis() }

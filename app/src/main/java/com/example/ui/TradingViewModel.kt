@@ -13,6 +13,10 @@ import com.example.data.MarketEngine
 import com.example.data.PlaceholderAiRepository
 import com.example.data.remote.GeminiAiRepository
 import com.example.data.remote.MacroNewsRepository
+import com.example.data.remote.LiveNewsRepository
+import com.example.data.LiveNewsItem
+import com.example.data.Sp2lSetup
+import com.example.data.Sp2lDetector
 import com.example.data.Timeframe
 import com.example.data.TradeRecord
 import com.example.data.TradeSide
@@ -60,7 +64,10 @@ data class TradingUiState(
     val isLiveFeed: Boolean = false,
     val feedSource: String = "SIM FEED",
     val isRefreshingFeed: Boolean = false,
-    val preferPersian: Boolean = false
+    val preferPersian: Boolean = false,
+    val sp2lSetups: List<Sp2lSetup> = emptyList(),
+    val showSp2l: Boolean = true,
+    val liveNews: List<LiveNewsItem> = emptyList()
 ) {
     val currentSpotPrice: Double get() = candles.lastOrNull()?.close ?: 2742.50
     val spread: Double get() = 0.24
@@ -140,6 +147,7 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
     private val marketEngine = MarketEngine()
     private val liveMarket = LiveMarketRepository()
     private val macroNews = MacroNewsRepository()
+    private val liveNewsRepo = LiveNewsRepository()
     private val aiRepository: AiRepository = GeminiAiRepository()
     private val repository: TradingRepository = TradingRepository(
         TradingDatabase.getInstance(application).tradeDao()
@@ -182,6 +190,7 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
         // First attempt to pull real market data, then keep a light simulation layer on top
         refreshLiveFeed(force = true)
         refreshAiAnalysis()
+        refreshLiveNews()
         startLiveSimulation()
         startPeriodicLiveRefresh()
     }
@@ -197,6 +206,7 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
                 val drivers = runCatching {
                     macroNews.fetchMacroDrivers(live.lastPrice, sessionOpen)
                 }.getOrDefault(_uiState.value.macroDrivers)
+                val sp2l = recomputeSp2l(live.candles, _uiState.value.preferPersian)
                 _uiState.update { state ->
                     state.copy(
                         candles = live.candles,
@@ -204,9 +214,11 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
                         isLiveFeed = true,
                         feedSource = live.source,
                         isRefreshingFeed = false,
+                        sp2lSetups = sp2l,
                         lastMessage = "Live feed connected · ${live.source}"
                     )
                 }
+                refreshLiveNews()
                 // Re-seed paper account reference price once we have a real spot
                 repository.ensureInitialized(live.lastPrice)
                 refreshAiAnalysis(silent = true)
@@ -235,6 +247,14 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
         }
+        viewModelScope.launch {
+            while (true) {
+                delay(180_000L)
+                if (!_uiState.value.isFeedPaused) {
+                    refreshLiveNews()
+                }
+            }
+        }
     }
 
     private fun startLiveSimulation() {
@@ -256,10 +276,12 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
                         } else {
                             state.macroDrivers
                         }
+                        val sp2l = if (tickCounter % 3 == 0) recomputeSp2l(nextCandles, state.preferPersian) else state.sp2lSetups
                         state.copy(
                             candles = nextCandles,
                             macroDrivers = nextDrivers,
-                            tickPulse = state.tickPulse + 1
+                            tickPulse = state.tickPulse + 1,
+                            sp2lSetups = sp2l
                         )
                     }
                     if (tickCounter % 14 == 0) {
@@ -339,6 +361,27 @@ class TradingViewModel(application: Application) : AndroidViewModel(application)
 
     fun setTakeProfitOffset(value: Double) {
         _uiState.update { it.copy(takeProfitOffset = value.coerceIn(4.0, 80.0)) }
+    }
+
+    
+    private fun recomputeSp2l(candles: List<Candle>, preferPersian: Boolean): List<Sp2lSetup> {
+        return Sp2lDetector.detect(candles, preferPersian)
+    }
+
+    fun toggleSp2l() {
+        _uiState.update { it.copy(showSp2l = !it.showSp2l) }
+    }
+
+    fun refreshLiveNews() {
+        viewModelScope.launch {
+            val newsResult = liveNewsRepo.fetchGoldNews()
+            newsResult.onSuccess { news ->
+                _uiState.update { state ->
+                    val drivers = liveNewsRepo.toMacroDrivers(news, state.macroDrivers)
+                    state.copy(liveNews = news, macroDrivers = drivers)
+                }
+            }
+        }
     }
 
     fun setPreferPersian(enabled: Boolean) {

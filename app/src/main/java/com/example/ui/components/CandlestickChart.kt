@@ -69,6 +69,8 @@ import com.example.data.AiAnalysisState
 import com.example.data.Candle
 import com.example.data.ExecutionMarker
 import com.example.data.PriceZone
+import com.example.data.Sp2lSetup
+import com.example.data.Sp2lSide
 import com.example.data.Timeframe
 import com.example.data.TrendLine
 import com.example.data.TrendSlopeType
@@ -217,6 +219,7 @@ fun CandlestickChartCard(
                     trendLines = if (state.showTrendLines) readyIntel?.trendLines.orEmpty() else emptyList(),
                     zones = if (state.showZones) readyIntel?.zones.orEmpty() else emptyList(),
                     markers = if (state.showTradeMarkers) state.executionMarkers else emptyList(),
+                    sp2lSetups = if (state.showSp2l) state.sp2lSetups else emptyList(),
                     currentPrice = state.currentSpotPrice,
                     selectedOffset = selectedCandleOffset,
                     onSelectOffset = { selectedCandleOffset = it },
@@ -286,6 +289,12 @@ fun CandlestickChartCard(
                         active = state.showTradeMarkers,
                         accent = colors.bullBright,
                         onClick = onToggleTradeMarkers,
+                    )
+                    OverlayTogglePill(
+                        label = if (state.sp2lSetups.isEmpty()) "SP2L" else "SP2L ${state.sp2lSetups.size}",
+                        active = state.showSp2l,
+                        accent = colors.goldBright,
+                        onClick = onToggleSp2l,
                         tag = "toggle_trade_markers"
                     )
                 }
@@ -453,6 +462,7 @@ private fun GoldCandlestickCanvas(
     trendLines: List<TrendLine>,
     zones: List<PriceZone>,
     markers: List<ExecutionMarker>,
+    sp2lSetups: List<Sp2lSetup> = emptyList(),
     currentPrice: Double,
     selectedOffset: Int?,
     onSelectOffset: (Int?) -> Unit,
@@ -526,8 +536,11 @@ private fun GoldCandlestickCanvas(
         val maxCandleHigh = visibleCandles.maxOf { it.high }
         val zoneLow = zones.minOfOrNull { it.bottomPrice } ?: minCandleLow
         val zoneHigh = zones.maxOfOrNull { it.topPrice } ?: maxCandleHigh
-        val rawMin = min(minCandleLow, zoneLow)
-        val rawMax = max(maxCandleHigh, zoneHigh)
+        val sp2lPrices = sp2lSetups.flatMap {
+            listOfNotNull(it.entryPrice, it.stopLoss, it.takeProfit1, it.takeProfit2, it.pGapTop, it.pGapBottom)
+        }
+        val rawMin = min(minCandleLow, min(zoneLow, sp2lPrices.minOrNull() ?: zoneLow))
+        val rawMax = max(maxCandleHigh, max(zoneHigh, sp2lPrices.maxOrNull() ?: zoneHigh))
         val pad = ((rawMax - rawMin) * 0.14).coerceAtLeast(2.2)
         val priceMin = rawMin - pad
         val priceMax = rawMax + pad
@@ -607,6 +620,53 @@ private fun GoldCandlestickCanvas(
                 textLayoutResult = measuredZone,
                 topLeft = Offset(plotLeft + 11.dp.toPx(), pillTop + 2.dp.toPx())
             )
+        }
+
+        // SP2L strategy overlays (P-Gap + entry/SL/TP)
+        sp2lSetups.forEach { setup ->
+            val gapTopY = yForPrice(setup.pGapTop)
+            val gapBotY = yForPrice(setup.pGapBottom)
+            val gapH = (gapBotY - gapTopY).coerceAtLeast(4f)
+            val gapColor = if (setup.side == Sp2lSide.LONG) colors.cyan else colors.bear
+            drawRect(
+                color = gapColor.copy(alpha = 0.18f),
+                topLeft = Offset(plotLeft, gapTopY),
+                size = Size(plotWidth, gapH)
+            )
+            // Spike highlight index relative to visible window
+            val spikeVis = setup.spikeIndex - sliceOffset
+            if (spikeVis in visibleCandles.indices) {
+                val sx = xForOffset(spikeVis)
+                drawRoundRect(
+                    color = colors.gold.copy(alpha = 0.22f),
+                    topLeft = Offset(sx - slotWidth * 0.55f, yForPrice(setup.spikeHigh) - 4f),
+                    size = Size(slotWidth * 1.1f, (yForPrice(setup.spikeLow) - yForPrice(setup.spikeHigh)).coerceAtLeast(8f) + 8f),
+                    cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+                )
+            }
+            fun levelLine(price: Double?, color: Color, label: String) {
+                if (price == null) return
+                val y = yForPrice(price)
+                drawLine(
+                    color = color.copy(alpha = 0.85f),
+                    start = Offset(plotLeft, y),
+                    end = Offset(plotRight, y),
+                    strokeWidth = 1.6f,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 7f), 0f)
+                )
+                val m = textMeasurer.measure(text = label, style = tagStyle.copy(color = color))
+                drawRoundRect(
+                    color = colors.voidBg.copy(alpha = 0.75f),
+                    topLeft = Offset(plotRight - m.size.width - 14.dp.toPx(), y - m.size.height / 2f - 2.dp.toPx()),
+                    size = Size(m.size.width + 10.dp.toPx(), m.size.height + 4.dp.toPx()),
+                    cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+                )
+                drawText(textLayoutResult = m, topLeft = Offset(plotRight - m.size.width - 9.dp.toPx(), y - m.size.height / 2f))
+            }
+            levelLine(setup.entryPrice, colors.goldBright, "SP2L ENTRY")
+            levelLine(setup.stopLoss, colors.bearBright, "SP2L SL")
+            levelLine(setup.takeProfit1, colors.bullBright, "SP2L TP1")
+            levelLine(setup.takeProfit2, colors.cyanBright, "SP2L TP2")
         }
 
         // Volume Histogram (bottom 15% of chart)

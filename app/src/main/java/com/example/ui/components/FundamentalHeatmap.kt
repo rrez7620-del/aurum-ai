@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.MacroCategory
 import com.example.data.MacroDriver
+import com.example.data.LiveNewsItem
 import com.example.ui.TradingUiState
 import com.example.ui.theme.AurumTokens
 import com.example.ui.theme.MonoTextStyles
@@ -145,6 +146,22 @@ fun FundamentalHeatmapCard(
                         if (rowDrivers.size == 1) {
                             Spacer(modifier = Modifier.weight(1f))
                         }
+                    }
+                }
+            }
+
+
+            // Live news impacting gold
+            if (state.liveNews.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.live_news_title),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.textPrimary,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    state.liveNews.take(6).forEach { item ->
+                        LiveNewsRow(item = item)
                     }
                 }
             }
@@ -419,4 +436,46 @@ private fun categoryIcon(category: MacroCategory): ImageVector = when (category)
     MacroCategory.CENTRAL_BANKS -> Icons.Rounded.AccountBalance
     MacroCategory.USD_INDEX -> Icons.Rounded.AttachMoney
     MacroCategory.REAL_YIELDS -> Icons.Rounded.TrendingUp
+}
+
+@Composable
+private fun LiveNewsRow(item: LiveNewsItem) {
+    val colors = AurumTokens.colors
+    val accent = when {
+        item.impactScore >= 0.25f -> colors.bullBright
+        item.impactScore <= -0.25f -> colors.bearBright
+        else -> colors.goldBright
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(colors.elevatedBg.copy(alpha = 0.9f))
+            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Box(
+            modifier = Modifier
+                .padding(top = 4.dp)
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(accent)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                color = colors.textPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = "${item.source} · ${item.publishedAgo}",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textMuted
+            )
+        }
+    }
 }
